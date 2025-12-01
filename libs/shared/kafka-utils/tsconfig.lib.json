@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "outDir": "../../dist/libs/shared/kafka-utils",
+    "paths": {
+      // Standard mapping for the library root
+      "@app/shared/kafka-utils": [
+        "libs/shared/kafka-utils/src"
+      ],
+      // This is the key mapping for files INSIDE the library's src directory
+      "@app/shared/kafka-utils/*": [
+        "libs/shared/kafka-utils/src/*"
+      ]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
+}

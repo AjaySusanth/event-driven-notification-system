@@ -1,0 +1,25 @@
+{
+  "dependencies": {
+    "@nestjs/microservices": "^11.1.9",
+    "@nestjs/platform-express": "^11.1.9",
+    "@nestjs/platform-socket.io": "^11.1.9",
+    "@nestjs/typeorm": "^11.0.0",
+    "ioredis": "^5.8.2",
+    "kafkajs": "^2.2.4",
+    "pg": "^8.16.3",
+    "typeorm": "^0.3.27",
+    "uuid": "^13.0.0"
+  },
+  "scripts": {
+    "build": "nest build",
+    "build:app": "nest build",
+    "start:prod": "node dist/main"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.14",
+    "ts-loader": "^9.5.4",
+    "webpack": "^5.103.0",
+    "webpack-cli": "^6.0.1",
+    "webpack-node-externals": "^3.0.0"
+  }
+}

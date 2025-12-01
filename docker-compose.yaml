@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  # --- 1. Infrastructure Services ---
+
+  redis:
+    image: redis:6.2-alpine
+    container_name: redis
+    ports:
+      - '6379:6379'
+    restart: always
+
+  zookeeper: # Kafka requires Zookeeper to manage cluster metadata
+    image: confluentinc/cp-zookeeper:7.0.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - '2181:2181'
+    restart: always
+
+  kafka:
+    image: confluentinc/cp-kafka:7.0.0
+    container_name: kafka
+    depends_on:
+      - zookeeper # Must start after Zookeeper
+    ports:
+      - '9092:9092' # Expose external port
+    environment:
+      # Connection for other services inside the docker network
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181 
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      # Listener for services INSIDE the network (using 'kafka' service name)
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+    restart: always
+    
+  # --- 2. Application Services ---
+
+  producer-service:
+    build: 
+      context: . # Use the root context
+      dockerfile: apps/producer-service/Dockerfile # Specify the service-specific Dockerfile
+      args: # Optional build arguments if needed (not currently used)
+        - PORT=3000
+    container_name: producer-service
+    ports:
+      - '3000:3000'
+    depends_on:
+      - kafka # Must wait for Kafka to be ready
+    command: sh -c "sleep 10 && npm run start:prod producer-service"
+    environment:
+      # This is the crucial connection string used in the NestJS code: brokers: ['kafka:9092']
+      KAFKA_BROKER: kafka:29092 
+
+  notification-service:
+    build: 
+      context: .
+      dockerfile: apps/notification-service/Dockerfile
+      args:
+        - PORT=3001
+    container_name: notification-service
+    ports:
+      - '3001:3001'
+    depends_on:
+      - kafka # Depends on Kafka for event consumption
+      - redis # Depends on Redis for socket mapping/PubSub
+      - postgres
+    environment:
+      KAFKA_BROKER: kafka:29092
+      REDIS_HOST: redis # This connects to the 'redis' container
+    # Start two instances for immediate testing of Redis Pub/Sub scale-out!
+    # By default, Docker Compose ignores the replica settings, but running two separate files 
+    # or using Kubernetes later will demonstrate scaling. For simplicity, we start one container here.
+    # To start two, you would define two separate services (e.g., notification-service-1, notification-service-2) 
+    # with slightly different ports. For now, let's stick to one.
+    command: sh -c "sleep 15 && npm run start:prod notification-service"
+
+
+  postgres:
+    image: postgres:15-alpine # Lightweight version
+    container_name: postgres
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_USER: notification_user
+      POSTGRES_PASSWORD: supersecretpassword
+      POSTGRES_DB: notification_db
+    restart: always
+# --- 3. Network Definition ---
+
+networks:
+  default:
+    name: scalable-notifications-network
+    driver: bridge

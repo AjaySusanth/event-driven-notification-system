@@ -1,0 +1,47 @@
+{
+  "monorepo": true,
+  "root": "apps/main",
+  "sourceRoot": "apps/main/src",
+  "compilerOptions": {
+    "webpack": true,
+    "tsConfigPath": "apps/main/tsconfig.app.json"
+  },
+  "projects": {
+    "main": {
+      "type": "application",
+      "root": "apps/main",
+      "entryFile": "main",
+      "sourceRoot": "apps/main/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/main/tsconfig.app.json"
+      }
+    },
+    "notification-service": {
+      "type": "application",
+      "root": "apps/notification-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/notification-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/notification-service/tsconfig.app.json"
+      }
+    },
+    "producer-service": {
+      "type": "application",
+      "root": "apps/producer-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/producer-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/producer-service/tsconfig.app.json"
+      }
+    },
+    "shared/kafka-utils": {
+      "type": "library",
+      "root": "libs/shared/kafka-utils",
+      "entryFile": "index",
+      "sourceRoot": "libs/shared/kafka-utils/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/shared/kafka-utils/tsconfig.lib.json"
+      }
+    }
+  }
+}
